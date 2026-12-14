@@ -23,13 +23,30 @@ rules:
     - State which language implementations are affected (Node.js / Python / both)
     - Include Capabilities section mapping to spec folder names
   specs:
-    - Use Given/When/Then (Gherkin) format for all Scenarios, written as list items with bold uppercase keywords (- **GIVEN**, - **WHEN**, - **THEN**, - **AND**), as required by the v1.16.0 scenario-step check
+    - Use Given/When/Then (Gherkin) format for all Scenarios, written as list
+      items with bold uppercase keywords (- **GIVEN**, - **WHEN**, - **THEN**, -
+      **AND**), as required by the v1.16.0 scenario-step check
     - Every Requirement must include Priority (P0/P1/P2) and Rationale
     - Use SHALL or MUST for normative requirement language
   design:
     - Include architecture diagrams (Mermaid or ASCII)
     - Document key decisions with rationale and alternatives considered
   tasks:
-    - Indicate which implementation(s) each task applies to (Node.js / Python / both)
+    - Indicate which implementation(s) each task applies to (Node.js / Python /
+      both)
     - Break tasks into small checkboxes using - [ ] format
     - Order tasks by dependency
+skillsScope: project
+
+lifecycle:
+  actions:
+    validate-before-archive:
+      title: 归档前校验主 spec 与归档
+      instructions: |
+        运行 `openspec validate --specs --strict` 与 `openspec validate --archived`。
+        若全部通过则报告结果并继续归档；若有任何失败，先列出问题并停止归档，等修复后重试。
+        不要跳过或折叠输出中的警告。
+  triggers:
+    - on: change.archive.before
+      action: validate-before-archive
+      mode: suggest

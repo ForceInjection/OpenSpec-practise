@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-12-14
+goal: "Align Python error responses with the error-handling spec: {code,
+  message} instead of FastAPI {detail}"
+skip_specs: true

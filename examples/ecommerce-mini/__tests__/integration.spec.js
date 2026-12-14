@@ -185,4 +185,23 @@ describe('集成测试 (E2E)', () => {
     const missBody = await miss.json()
     assert.strictEqual(missBody.code, 'NOT_FOUND')
   })
+
+  it('加购数量超限返回 400 MAX_QUANTITY_EXCEEDED', async () => {
+    const r1 = await fetch(`${base}/api/products`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Limit Item', priceCents: 100, stock: 200 }),
+    })
+    assert.strictEqual(r1.status, 201)
+    const product = await r1.json()
+
+    const r2 = await fetch(`${base}/api/cart/items`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ productId: product.id, quantity: 100 }),
+    })
+    assert.strictEqual(r2.status, 400)
+    const body = await r2.json()
+    assert.strictEqual(body.code, 'MAX_QUANTITY_EXCEEDED')
+  })
 })

@@ -123,6 +123,8 @@ export function createServer() {
         return sendError(res, 'CART_ITEM_NOT_FOUND', '购物车中不存在该商品', 404)
       if (e.message === 'MISSING_USER_ID')
         return sendError(res, 'MISSING_USER_ID', '缺少 userId 参数', 400)
+      if (e.message === 'MAX_QUANTITY_EXCEEDED')
+        return sendError(res, 'MAX_QUANTITY_EXCEEDED', 'Max quantity exceeded', 400)
       if (e.message === 'NOT_FOUND')
         return sendError(res, 'NOT_FOUND', 'Order not found', 404)
         

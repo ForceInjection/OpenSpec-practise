@@ -61,7 +61,8 @@ def test_out_of_stock():
     # Verify 409 is returned
     resp = client.post("/api/orders", json={"userId": user_id})
     assert resp.status_code == 409
-    assert "out of stock" in resp.json()["detail"].lower()
+    assert resp.json()["code"] == "OUT_OF_STOCK"
+    assert "out of stock" in resp.json()["message"].lower()
 
 
 def test_cart_query_and_remove():
@@ -99,7 +100,8 @@ def test_cart_query_and_remove():
     # Remove the same item again -> 404
     res = client.delete(f"/api/cart/items/{ids[0]}", params={"userId": user_id})
     assert res.status_code == 404
-    assert "Cart item not found" in res.json()["detail"]
+    assert res.json()["code"] == "CART_ITEM_NOT_FOUND"
+    assert "Cart item not found" in res.json()["message"]
 
 
 def test_order_list_query():
@@ -137,7 +139,8 @@ def test_order_list_query():
     # Missing userId -> 400 MISSING_USER_ID
     res = client.get("/api/orders")
     assert res.status_code == 400
-    assert "Missing userId" in res.json()["detail"]
+    assert res.json()["code"] == "MISSING_USER_ID"
+    assert "Missing userId" in res.json()["message"]
 
 
 def test_get_product_by_id():
@@ -159,7 +162,8 @@ def test_get_product_by_id():
     # Query non-existent product
     res = client.get("/api/products/non-existent")
     assert res.status_code == 404
-    assert "Product not found" in res.json()["detail"]
+    assert res.json()["code"] == "PRODUCT_NOT_FOUND"
+    assert "Product not found" in res.json()["message"]
 
 
 def test_search_and_sort():
@@ -245,7 +249,8 @@ def test_order_get_by_id():
     # Query non-existent order -> 404
     res = client.get("/api/orders/order_does_not_exist")
     assert res.status_code == 404
-    assert "Order not found" in res.json()["detail"]
+    assert res.json()["code"] == "NOT_FOUND"
+    assert res.json()["message"] == "Not found"
 
 def test_pay_order():
     user_id = "user_payment"
@@ -289,4 +294,5 @@ def test_pay_order():
     # Pay missing order -> 404
     res = client.post("/api/payments/order_missing")
     assert res.status_code == 404
-    assert "Order not found" in res.json()["detail"]
+    assert res.json()["code"] == "NOT_FOUND"
+    assert res.json()["message"] == "Not found"

@@ -22,8 +22,8 @@ This project consists of five core modules:
 
 AI collaboration commands and skills generated via `openspec init --tools claude`, located in `.claude/`.
 
-- **`.agents/skills/`**: Since OpenSpec 2.x, the single home of the skills (`openspec-explore`, `openspec-propose`, `openspec-update-change`, `openspec-apply-change`, `openspec-sync-specs`, `openspec-archive-change`).
-- **`.claude/skills/`**: Symlinks into `.agents/skills/` for Claude Code (since 2.0 the `/opsx:*` slash commands are removed; invoke skills by name or natural language).
+- **`.agents/skills/`**: Since OpenSpec 2.x, the single home of the skills (six workflow skills plus the `openspec` router with its `references/` docs).
+- **`.claude/skills/`**: Symlinks into `.agents/skills/` for Claude Code. Invocation: the `/openspec` router with natural language (since 2.2.0), or calling skills by name.
 
 ### 2. Documentation
 
@@ -93,15 +93,15 @@ Test data files used by the example projects.
 
 ## Core Features
 
-This project is based on **OpenSpec v2.1.0** and demonstrates the following core features:
+This project is based on **OpenSpec v2.4.1** and demonstrates the following core features:
 
 - **Explore First**: the `openspec-explore` skill acts as a thinking partner — investigate the codebase, weigh options, and clarify requirements before writing any specs or code. Zero-cost, low-risk exploration.
 - **Spec-Driven Development**: Define specifications first, then write code, ensuring AI and humans reach a shared understanding of requirements.
 - **Fluid Workflow**: Propose → Apply → Archive phases are no longer locked. You can go back and revise specs at any time, and explore can be interleaved at any stage.
 - **Focused Review (Show --diff)**: `openspec show <change> --diff` lets delta review look only at lines that actually changed — although a MODIFIED requirement must restate every scenario it keeps, the diff renders just the real changes.
 - **Quality Guards (Findings Report)**: `openspec validate --report findings` produces a focused warnings/errors report; combined with the delta-parser anti-silent-failure fixes, spec drift is discovered earlier.
-- **Tighter Boundaries and the 2.x Migration (v1.13.1–v2.1.0)**: protections against configuration injection, path escapes, and symlink escapes, `update --dry-run`, skills unified in `.agents/skills/` (2.0 removed the `/opsx` commands), and practices that use `skip_specs` for pure implementation alignment and spec format migration.
-- **Order Lifecycle Closed**: "order → query → pay" covered in both implementations, with the PENDING_PAYMENT → PAID state machine and idempotent repeat payment.
+- **Tighter Boundaries and the 2.x Migration (v1.13.1–v2.4.1)**: protections against configuration injection, path escapes, and symlink escapes, skills unified in `.agents/skills/`, the `/openspec` router and lifecycle actions, and practices that use `skip_specs` for pure implementation alignment and error-contract closure.
+- **Order Lifecycle and a Unified Error Contract**: "order → query → pay" covered in both implementations, with the PENDING_PAYMENT → PAID state machine and idempotent repeat payment; business errors share the `{code, message}` shape and status mapping across both implementations.
 - **Dual-Language Implementation**: Using the same specification to drive both Node.js (zero dependencies) and Python (FastAPI + Pydantic) implementations.
 - **Comprehensive Test Coverage**: Unit tests, integration tests, and performance tests.
 - **Stores (Beta)**: Cross-repository planning support. Centralize planning in a standalone store repo, with multiple code repos referencing read-only context via `references`.
@@ -206,6 +206,7 @@ Recommended learning order:
 9. **Practice v1.14.3 Workflow**: Read the [v1.14.3 Workflow Practice](docs-en/openspec-v1.14.3-workflow-practice.md), which upgrades through v1.13.1–v1.14.3 and uses a "Python order detail lookup" change to verify `skip_specs: true`, `list --archived`, and the security hardening. Artifacts in `openspec/changes/archive/2026-10-19-python-order-get-by-id/`.
 10. **Practice v1.16.0 Workflow**: Read the [v1.16.0 Workflow Practice](docs-en/openspec-v1.16.0-workflow-practice.md), where the v1.15.0–v1.16.0 upgrade's scenario-step check exposed legacy Gherkin formatting debt, and a `skip_specs` change migrated 6 main specs / 195 step lines to the canonical list format. Artifacts in `openspec/changes/archive/2026-11-02-scenario-step-format-migration/`.
 11. **Practice v2.1.0 Workflow**: Read the [v2.1.0 Workflow Practice](docs-en/openspec-v2.1.0-workflow-practice.md), a cross-major-version upgrade (skills unified in `.agents/skills/`, `/opsx` commands removed) followed by implementing the payment capability via the skill workflow, closing the spec-code loop for all seven capabilities. Artifacts in `openspec/changes/archive/2026-11-18-payment-implementation/`.
+12. **Practice v2.4.1 Workflow**: Read the [v2.4.1 Workflow Practice](docs-en/openspec-v2.4.1-workflow-practice.md), starting the "unify Python error responses" change via the `/openspec` router, configuring the first lifecycle action and watching it fire at archive, and completing full spec implementation for all seven capabilities. Artifacts in `openspec/changes/archive/2026-12-14-unify-python-error-format/`.
 11. **Research**: Browse the specification files under `openspec/changes/archive/2025-01-27-v1-mvp/` to learn how a complete system's specifications are built from scratch.
 
 ---

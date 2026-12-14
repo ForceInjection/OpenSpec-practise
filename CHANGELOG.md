@@ -2,6 +2,34 @@
 
 本项目跟随 OpenSpec（[Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec)）版本演进的实践记录。
 
+## v2.4.1 (2026-12-12)
+
+OpenSpec 2.1.0 之后连续五个版本，主线从「布局迁移」转向「工作流的可编程性」：
+
+- **v2.1.1** — 技能改由 CLI 包内置安装（不再依赖 Git/网络，离线可装）；archive 更谨慎（归档目录已存在时先停手，不再出现「主 spec 改了一半才失败」）；`--strict` 允许 delta 带 frontmatter、MODIFIED 超 500 字符在编写期告警
+- **v2.2.0** — **`/openspec` 技能路由器**：一个入口接自然语言，自动挑选技能、回答项目状态、按序串联多步请求；技能可携带 `references/` 子目录（按需展开的细节文档）
+- **v2.3.0** — **Lifecycle actions**：在 create/apply/archive 的前后检查点挂自定义动作（config.yaml 定义，`auto` 自动执行 / `suggest` 询问后执行），动作是 agent 指令而非后台任务；`openspec lifecycle actions` 查看已配置动作
+- **v2.4.0** — **Presets**（schema + context + rules + actions 打包成可跨项目共享的预设，`preset add/update/extract`）；**store 专用 checkout**（并行 agent 会话各自持有 store 工作副本）；`update --dry-run --json` 新增 `asks` 字段提示是否会交互询问
+- **v2.4.1** — 全局技能的本地修改受保护（替换前询问，脚本需 `--force`）；`init --scope project` 把 `skillsScope: project` 写入项目配置并随仓库分发
+
+本仓库跟进：
+
+- CLI 升级至 2.4.1；`update --dry-run --json` 预览 11 个文件（6 技能更新 + 路由器 `openspec/SKILL.md` + 3 个 `references/` 文件 + 1 个 `.claude` 链接），实测 `asks: true` 字段
+- 非交互 `update --force` 应用；`openspec init --scope project` 固化 `skillsScope: project` 到 `config.yaml`（CLI 顺带重排了长规则行折行，语义不变）
+- 配置首个 lifecycle action：`validate-before-archive`（`change.archive.before` 触发，`suggest` 模式），把「归档前跑 strict + 归档校验」的固定仪式写进配置
+- 升级后回归：strict 7/7、findings 清零、归档 8/8、Node 22/22、Python 8/8 全绿
+
+### 完整工作流实践：unify-python-error-format
+
+用 `/openspec` 路由器以自然语言发起（2.2.0 实操），清偿最后一笔在册债务：
+
+1. **Propose** — Python 业务错误从 FastAPI `{detail}` 改为规范的 `{code, message}`：全局 `ValueError` 异常处理器 + 集中错误码表，删除 10 处 `HTTPException` 与 6 份重复 try/except；`skip_specs: true`（error-handling 契约已存在）
+2. **Apply** — 测试 6 处 `detail` 断言改写为 `code` 精确匹配 + `message` 子串；**跨核对发现 Node catch 表漏了 `MAX_QUANTITY_EXCEEDED`**（触发会走 500，规范要求 400）——按 update 流程修订范围，Node 补一行映射 + 一条集成测试
+3. **Validate** — 双实现状态码映射逐项比对一致；**Node 23/23、Python 8/8 全绿**；strict 7/7
+4. **Archive** — 归档前 lifecycle action 以 suggest 模式触发，执行 strict + 归档校验后完成归档；9 个归档 change 全部通过
+
+至此 `error-handling` 成为第七个完全落地的能力，双实现契约完全对齐；仅剩 FastAPI 框架级 422（输入校验）不属业务错误通道的记录性边界。详细复盘见 [v2.4.1 工作流实践文档](docs/openspec-v2.4.1-workflow-practice.md)。
+
 ## v2.1.0 (2026-11-17)
 
 OpenSpec 进入 2.x：v1.16.1 与 v1.17.0 过渡，**v2.0.0 是首个 BREAKING 大版本**，v2.1.0 补全局技能。工作流本身（Explore → Propose → Apply → Archive）没有变化，变的是技能的安装位置与调用方式。

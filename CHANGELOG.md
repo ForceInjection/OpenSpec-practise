@@ -2,6 +2,23 @@
 
 本项目跟随 OpenSpec（[Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec)）版本演进的实践记录。
 
+## v2.5.0 (2026-12-29)
+
+OpenSpec v2.4.2 与 v2.5.0 的主题是**技能瘦身**：把长指令移入 v2.2.0 引入的 `references/` 按需加载机制，技能本体减半、上下文占用大降：
+
+- **v2.4.2** — Explore 技能从 3300 词减至约 1400 词；创建 change、未初始化项目处理等步骤移入参考文件
+- **v2.5.0** — 其余六个技能全部瘦身（Apply 1900→850 词，Propose/Archive/Update/Sync/Verify 减半左右，Bulk archive −40%）；Apply 改为**结束时一次性向 CLI 确认任务勾选**（不再逐任务确认，长 change 更省上下文）；Propose 在歧义会实质影响计划时先问再创建、起草前先读现有 specs；Explore 恢复 2.4.2 丢失的护栏（change 名冲突即停、不假设自定义 schema 的 spec 路径、写规划文件时应用 preset 的 context/rules）
+- **唯一 CLI 接口变化（minor）** — `instructions apply --json` 新增 `trackingFiles` 字段；解析式 `tasks` 列表标记废弃，**下个大版本移除**（脚本需迁移到 `trackingFiles` + `progress`）
+- 若干 patch：config.yaml 设置项写入位置修正、安装器 404 回退、预设边界修复
+
+本仓库跟进：
+
+- CLI 升级至 2.5.0；`update --dry-run --json` 预览 22 个文件（7 个 SKILL.md 更新 + 19 个 references 文件新增），`asks: false`；非交互 `--force` 应用后每技能带 2–4 个参考文件
+- 实测瘦身效果：propose 1258 词、apply 824 词、update 766 词（此前 propose 约 1900+ 词）
+- 升级后回归全绿：strict 7/7、findings 清零、归档 9/9、Node 23/23、Python 8/8；`config.yaml` 未变
+
+无独立实践 change：本轮为内部重构，无新行为特性；`tasks` 字段废弃是下次大版本升级时需要核对的迁移点。
+
 ## v2.4.1 (2026-12-12)
 
 OpenSpec 2.1.0 之后连续五个版本，主线从「布局迁移」转向「工作流的可编程性」：

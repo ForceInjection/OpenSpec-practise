@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**OpenSpec Practise** is a learning/demonstration repository for Spec-Driven Development (SDD) using **OpenSpec v2.4.1**. A minimal e-commerce system is implemented twice — Node.js (v20+, zero npm dependencies, native `http`) and Python (FastAPI + Pydantic) — from the same OpenSpec specifications. The point is to demonstrate the full chain: intent → spec → code, with humans and AI sharing one source of truth.
+**OpenSpec Practise** is a learning/demonstration repository for Spec-Driven Development (SDD) using **OpenSpec v2.5.0**. A minimal e-commerce system is implemented twice — Node.js (v20+, zero npm dependencies, native `http`) and Python (FastAPI + Pydantic) — from the same OpenSpec specifications. The point is to demonstrate the full chain: intent → spec → code, with humans and AI sharing one source of truth.
 
 Main specs cover 7 capabilities: `cart-management`, `catalog-management`, `domain-model`, `error-handling`, `order-management`, `payment`, and `product-query`. All changes are archived under `openspec/changes/archive/`; there is currently no active change.
 
@@ -77,7 +77,7 @@ openspec update --force                                  # refresh .claude comma
 openspec version --check                                 # installed version vs latest
 ```
 
-## SDD Workflow (OpenSpec v2.4.1)
+## SDD Workflow (OpenSpec v2.5.0)
 
 Skills live in `.agents/skills/` (the single real copy) with `.claude/skills/` symlinking to them for Claude Code. OpenSpec 2.0 removed the `/opsx:*` slash commands; since 2.2.0 the `/openspec` router accepts natural-language requests and dispatches to the right skill (each skill can also be invoked by name). The default `core` profile installs the six workflow skills below plus the router; `new`, `continue`, `ff`, `bulk-archive`, `verify`, and `onboard` are optional workflows enabled via `openspec config profile` followed by `openspec update`:
 
